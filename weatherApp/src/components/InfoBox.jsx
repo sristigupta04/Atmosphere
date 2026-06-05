@@ -8,28 +8,44 @@ export default function InfoBox({info}) {
 
   return (
     <div className="infobox">
+      
       <Typography variant="h4" gutterBottom>
         Weather Info
       </Typography>
-
-      <Card sx={{ maxWidth: 345, borderRadius: 3, boxShadow: 4 }}>
-        <CardMedia
-          sx={{ height: 180 }}
-          title="Weather Image"
-        />
+      <div className='cardcontainer'>
+      <Card className='weather-card' 
+      sx={{ maxWidth: 345,
+       borderRadius: 3, 
+       boxShadow: 4 
+       }}>
+       
 
         <CardContent>
           <Typography variant="h5" component="div" gutterBottom>
             {info.city}
           </Typography>
 
-          <Typography variant="body2" color="text.secondary" component="div">
-            <p>🌡 Temperature: {info.temp}&deg;C</p>
-            <p>💧 Humidity: {info.humidity}%</p>
-            <p>🌤 Min Temp: {info.tempMin}&deg;C</p>
+          <Typography 
+          variant="body2" 
+          color="text.secondary" 
+          component="div"
+          >
+            <p>Temperature: {info.temp}&deg;C</p>
+            <p> Humidity: {info.humidity}%</p>
+            <p> Min Temp: {info.tempMin}&deg;C</p>
+            <p>🌍 Country: {info.country}</p>
+             <p>💨 Wind: {info.wind} km/h</p>
+               <p>📈 Pressure: {info.pressure}</p>
+               {info.icon && (
+<img  src={`https://openweathermap.org/img/wn/${info.icon}@4x.png`}
+  alt="weather icon"
+/>
+               )}
+             
+ 
           </Typography>
         </CardContent>
       </Card>
-    </div>
+    </div></div>
   );
 }

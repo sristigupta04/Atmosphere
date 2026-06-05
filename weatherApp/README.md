@@ -15,7 +15,6 @@ Weather information
 
 ## Live Demo
 
-Netlify Link
 
 ## Installation
 
