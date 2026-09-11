@@ -14,7 +14,7 @@ Weather information
  CSS
 
 ## Live Demo
-
+https://weatherapp-dailyuse.netlify.app/
 
 ## Installation
 
