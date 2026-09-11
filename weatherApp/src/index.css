@@ -1,39 +1,28 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Manrope:wght@300;400;500;600;700&display=swap");
 
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-  font-family:'Poppins',sans-serif;
+@import "tailwindcss";
+
+:root {
+  font-family: "Manrope", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
 }
 
-body{
-  min-height:100vh;
-
-  background: linear-gradient(
-    135deg,
-    #0f172a,
-    #1e3a8a,
-    #2563eb
-  );
-
-  background-attachment: fixed;
+* {
+  box-sizing: border-box;
 }
 
-.light{
-  min-height:100vh;
-  background: linear-gradient(
-    135deg,
-    #e0f2fe,
-    #bae6fd
-  );
+html {
+  scroll-behavior: smooth;
 }
-.dark {
+
+body {
+  margin: 0;
+  min-width: 320px;
   min-height: 100vh;
-  background: linear-gradient(
-    135deg,
-    #0f172a,
-    #1e293b
-  );
-  color: white;
+}
+
+button,
+input {
+  font: inherit;
 }
