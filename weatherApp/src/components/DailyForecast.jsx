@@ -1,187 +1,398 @@
 import {
-  Sun,
-  CloudSun,
   Cloud,
-  CloudRain,
   CloudLightning,
-  ChevronRight,
-  Droplets,
-  Wind,
+  CloudRain,
+  CloudSun,
+  Sun,
 } from "lucide-react";
 
-const dailyData =[
-    {
-        day:"Today",
-        date:"12/12/2023",
-        icon:<Sun size={24} />,
-        condition:"Sunny",
-        high:"25°C",
-        low:"15°C",
-        rain:"0%",
-        wind:"10 km/h",
-    },
-    {
-    day: "Saturday",
-    date: "Sep 12",
-    icon: CloudRain,
-    condition: "Light Rain",
-    high: "29°",
-    low: "23°",
-    rain: "55%",
-    wind: "14 km/h",
-  },
-  {
-    day: "Sunday",
-    date: "Sep 13",
-    icon: Cloud,
-    condition: "Cloudy",
-    high: "30°",
-    low: "24°",
-    rain: "35%",
-    wind: "11 km/h",
-  },
-  {
-    day: "Monday",
-    date: "Sep 14",
-    icon: Sun,
-    condition: "Mostly Sunny",
-    high: "32°",
-    low: "25°",
-    rain: "18%",
-    wind: "10 km/h",
-  },
-   {
-    day: "Tuesday",
-    date: "Sep 15",
-    icon: CloudSun,
-    condition: "Partly Cloudy",
-    high: "33°",
-    low: "25°",
-    rain: "22%",
-    wind: "13 km/h",
-  },
-  {
-    day: "Wednesday",
-    date: "Sep 16",
-    icon: CloudLightning,
-    condition: "Thunderstorms",
-    high: "30°",
-    low: "24°",
-    rain: "68%",
-    wind: "17 km/h",
-  },
-  {
-    day: "Thursday",
-    date: "Sep 17",
-    icon: CloudRain,
-    condition: "Rain",
-    high: "28°",
-    low: "23°",
-    rain: "72%",
-    wind: "15 km/h",
-  },
-]
+function getWeatherInfo(code) {
+  if (code === 0) {
+    return { label: "Clear", Icon: Sun };
+  }
 
-function DailyForecast() {
-    return(
-        <section className="w-full bg-[#f7f7f3] py-10">
-            <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
-                {/* jeader */}
-                <div className="mb-6 flex items-center justify-between">
-                    <div>
-                        <p className="font-mono text-[10px] uppercase tracking-widest text-[#6b7280]">
-                            Extended Forecast
-                        </p>
-                        <h2 className="text-2xl font-semibold tracking-tight">
-                            Daily Forecast
-                        </h2>
-                        </div>
-                        <p className="mt-1 text-2xl font-semibold tracking-tight text-[#6b7280]">
-                            7-Day Weather Forecast
-                        </p>
+  if (code === 1 || code === 2) {
+    return { label: "Partly Cloudy", Icon: CloudSun };
+  }
 
-                    </div>
+  if (code === 3) {
+    return { label: "Cloudy", Icon: Cloud };
+  }
 
-            <div className="overflow-hidden rounded-[26px] border border-black/10 bg-white">
-            {dailyData.map((weather,index)=>{
-                const icon = weather.icon;
-                const isToday = index === 0;
-                return(
-                    <div  key={weather.day}
-                    className={`group grid grid-cols-[1.2fr_0.7fr_1fr_0.7fr] items-center gap-3 border-b
-                        border-black/5 px-4 py-5 last:border-b-0 sm:grid-cols-[1.3fr_0.7fr_1fr_0.7fr]${
-                            isToday ? "bg-[#f1f1ed]/70" : ""
-                        }`} >
-    <div className="min-w-0">
+  if ([51, 53, 55, 56, 57].includes(code)) {
+    return { label: "Drizzle", Icon: CloudRain };
+  }
 
-                  <div className="flex items-center gap-2">
+  if ([61, 63, 65, 66, 67].includes(code)) {
+    return { label: "Rain", Icon: CloudRain };
+  }
 
-                    <p className="truncate text-sm font-semibold">
-                      {weather.day}
-                    </p>
+  if ([80, 81, 82].includes(code)) {
+    return { label: "Showers", Icon: CloudRain };
+  }
 
-                    {isToday && (
-                      <span className="rounded-full bg-[#171717] px-2 py-0.5 font-mono text-[8px] uppercase tracking-wider text-white">
-                        Now
-                      </span>
-                    )}
+  if ([95, 96, 99].includes(code)) {
+    return { label: "Thunderstorm", Icon: CloudLightning };
+  }
 
-                  </div>
+  return { label: "Cloudy", Icon: Cloud };
+}
 
-                  <p className="mt-1 font-mono text-[9px] uppercase tracking-wider text-black/30">
-                    {weather.date}
+function formatDay(date, index) {
+  if (index === 0) return "Today";
+
+  if (!date) return "--";
+
+  const day = new Date(`${date}T12:00:00`);
+
+  return day.toLocaleDateString("en-US", {
+    weekday: "short",
+  });
+}
+
+function formatDate(date) {
+  if (!date) return "--";
+
+  const day = new Date(`${date}T12:00:00`);
+
+  return day.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function DailyForecast({ weather, unit }) {
+  if (!weather?.daily) {
+    return (
+      <section className="w-full bg-[#f7f7f3]">
+        <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
+          <div className="h-7 w-48 animate-pulse rounded bg-black/5" />
+
+          <div className="mt-6 overflow-hidden rounded-[24px] border border-black/5 bg-white">
+            {Array.from({ length: 7 }).map((_, index) => (
+              <div
+                key={index}
+                className="h-20 animate-pulse border-b border-black/5"
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const daily = weather.daily;
+
+  const forecast = daily.time.map((date, index) => ({
+    date,
+
+    weatherCode: daily.weather_code?.[index],
+
+    maxTemperature:
+      daily.temperature_2m_max?.[index],
+
+    minTemperature:
+      daily.temperature_2m_min?.[index],
+
+    apparentMax:
+      daily.apparent_temperature_max?.[index],
+
+    apparentMin:
+      daily.apparent_temperature_min?.[index],
+
+    precipitation:
+      daily.precipitation_sum?.[index],
+
+    precipitationProbability:
+      daily.precipitation_probability_max?.[index],
+
+    wind:
+      daily.wind_speed_10m_max?.[index],
+
+    uv:
+      daily.uv_index_max?.[index],
+  }));
+
+  return (
+    <section className="w-full bg-[#f7f7f3]">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
+
+        {/* Heading */}
+        <div className="mb-6 flex items-end justify-between">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-black/35">
+              Extended Forecast
+            </p>
+
+            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-[#171717]">
+              7-Day Forecast
+            </h2>
+          </div>
+
+          <span className="hidden rounded-full border border-black/10 bg-white px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-black/40 sm:block">
+            {forecast.length} Days
+          </span>
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden overflow-hidden rounded-[24px] border border-black/5 bg-white md:block">
+
+          {/* Header */}
+          <div className="grid grid-cols-[1.2fr_0.8fr_1fr_1fr_1fr_1fr] border-b border-black/5 px-6 py-4">
+            <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-black/30">
+              Day
+            </p>
+
+            <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-black/30">
+              Condition
+            </p>
+
+            <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-black/30">
+              Temperature
+            </p>
+
+            <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-black/30">
+              Rain
+            </p>
+
+            <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-black/30">
+              Wind
+            </p>
+
+            <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-black/30">
+              UV
+            </p>
+          </div>
+
+          {/* Rows */}
+          {forecast.map((day, index) => {
+            const { label, Icon } = getWeatherInfo(
+              day.weatherCode
+            );
+
+            return (
+              <div
+                key={day.date}
+                className={`grid grid-cols-[1.2fr_0.8fr_1fr_1fr_1fr_1fr] items-center px-6 py-5 ${
+                  index !== forecast.length - 1
+                    ? "border-b border-black/5"
+                    : ""
+                } ${
+                  index === 0
+                    ? "bg-[#fafaf7]"
+                    : ""
+                }`}
+              >
+
+                {/* Day */}
+                <div>
+                  <p className="text-sm font-semibold text-[#171717]">
+                    {formatDay(day.date, index)}
                   </p>
 
+                  <p className="mt-1 font-mono text-[9px] uppercase tracking-wider text-black/30">
+                    {formatDate(day.date)}
+                  </p>
                 </div>
 
-
-<div className="hidden min-w-0 sm:block">
-    <p className="truncate text-sm text-black/65">{weather.condition}</p>
-    </div>
-    <div className="flex items-center gap-2">
-        <span className="text-lg font-medium text-black/80">{weather.high}</span>
-        <span className="text-sm text-black/50">{weather.low}</span>
-    </div>
-    <div className="hidden items-center gap-4 sm:flex">
-        <div className="flex items-center gap-1">
-            <Droplets size={14} strokeWidth={1.5} className="text-black/50" />
-            <span className="font-mono text-[10px] text-black/50">{weather.rain}</span>
-            </div>
-</div>
-
-<div className="flex justify-end">
-    <button  type="button" aria-label="View Details" className="rounded-full p-2 text-black/50 transition-colors hover:bg-black/5 hover:text-black/80 flex h-9 w-9 items-center justify-center">
-     <ChevronRight
-                      size={16}
-                      strokeWidth={1.8}
+                {/* Condition */}
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f3f3ef]">
+                    <Icon
+                      size={18}
+                      strokeWidth={1.7}
                     />
-                  </button>
+                  </div>
 
+                  <span className="text-xs text-black/55">
+                    {label}
+                  </span>
                 </div>
 
+                {/* Temperature */}
+                <div>
+                  <span className="text-lg font-semibold text-[#171717]">
+                    {day.maxTemperature != null
+                      ? Math.round(day.maxTemperature)
+                      : "--"}
+                    °
+                  </span>
+
+                  <span className="ml-2 text-sm text-black/30">
+                    {day.minTemperature != null
+                      ? `${Math.round(
+                          day.minTemperature
+                        )}°`
+                      : "--"}
+                  </span>
+                </div>
+
+                {/* Rain */}
+                <div>
+                  <p className="text-sm font-medium text-[#171717]">
+                    {day.precipitationProbability !=
+                    null
+                      ? `${Math.round(
+                          day.precipitationProbability
+                        )}%`
+                      : "--"}
+                  </p>
+
+                  <p className="mt-1 text-[10px] text-black/30">
+                    {day.precipitation != null
+                      ? `${day.precipitation.toFixed(
+                          1
+                        )} mm`
+                      : "--"}
+                  </p>
+                </div>
+
+                {/* Wind */}
+                <div>
+                  <p className="text-sm font-medium text-[#171717]">
+                    {day.wind != null
+                      ? `${Math.round(day.wind)} km/h`
+                      : "--"}
+                  </p>
+
+                  <p className="mt-1 text-[10px] text-black/30">
+                    Max wind
+                  </p>
+                </div>
+
+                {/* UV */}
+                <div>
+                  <p className="text-sm font-medium text-[#171717]">
+                    {day.uv != null
+                      ? day.uv.toFixed(1)
+                      : "--"}
+                  </p>
+
+                  <p className="mt-1 text-[10px] text-black/30">
+                    UV index
+                  </p>
+                </div>
               </div>
             );
           })}
-
         </div>
 
- <div className="mt-4 flex items-center justify-between px-1">
+        {/* Mobile Cards */}
+        <div className="space-y-3 md:hidden">
+          {forecast.map((day, index) => {
+            const { label, Icon } = getWeatherInfo(
+              day.weatherCode
+            );
 
-          <p className="text-[11px] text-black/35">
-            High / Low temperature shown in °C
-          </p>
+            return (
+              <div
+                key={day.date}
+                className={`rounded-[22px] border border-black/5 bg-white p-5 ${
+                  index === 0
+                    ? "ring-1 ring-black/10"
+                    : ""
+                }`}
+              >
 
-          <p className="hidden font-mono text-[9px] uppercase tracking-wider text-black/25 sm:block">
-            Updated just now
-          </p>
+                {/* Top */}
+                <div className="flex items-center justify-between">
 
+                  <div>
+                    <p className="text-sm font-semibold text-[#171717]">
+                      {formatDay(day.date, index)}
+                    </p>
+
+                    <p className="mt-1 font-mono text-[9px] uppercase tracking-wider text-black/30">
+                      {formatDate(day.date)}
+                    </p>
+                  </div>
+
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f3f3ef]">
+                    <Icon
+                      size={20}
+                      strokeWidth={1.7}
+                    />
+                  </div>
+                </div>
+
+                {/* Temperature */}
+                <div className="mt-6 flex items-end gap-2">
+
+                  <span className="text-3xl font-semibold tracking-tight text-[#171717]">
+                    {day.maxTemperature != null
+                      ? Math.round(day.maxTemperature)
+                      : "--"}
+                    °
+                  </span>
+
+                  <span className="pb-1 text-lg text-black/30">
+                    {day.minTemperature != null
+                      ? `${Math.round(
+                          day.minTemperature
+                        )}°`
+                      : "--"}
+                  </span>
+
+                  <span className="ml-auto pb-1 text-xs text-black/45">
+                    {label}
+                  </span>
+                </div>
+
+                {/* Stats */}
+                <div className="mt-5 grid grid-cols-3 gap-2 border-t border-black/5 pt-4">
+
+                  <div>
+                    <p className="font-mono text-[8px] uppercase tracking-wider text-black/30">
+                      Rain
+                    </p>
+
+                    <p className="mt-1 text-xs font-medium">
+                      {day.precipitationProbability !=
+                      null
+                        ? `${Math.round(
+                            day.precipitationProbability
+                          )}%`
+                        : "--"}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="font-mono text-[8px] uppercase tracking-wider text-black/30">
+                      Wind
+                    </p>
+
+                    <p className="mt-1 text-xs font-medium">
+                      {day.wind != null
+                        ? `${Math.round(day.wind)} km/h`
+                        : "--"}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="font-mono text-[8px] uppercase tracking-wider text-black/30">
+                      UV
+                    </p>
+
+                    <p className="mt-1 text-xs font-medium">
+                      {day.uv != null
+                        ? day.uv.toFixed(1)
+                        : "--"}
+                    </p>
+                  </div>
+
+                </div>
+              </div>
+            );
+          })}
         </div>
 
+        {/* Unit */}
+        <p className="mt-4 text-right font-mono text-[9px] uppercase tracking-[0.16em] text-black/25">
+          Temperature °{unit}
+        </p>
       </div>
     </section>
   );
 }
 
 export default DailyForecast;
-
-            
