@@ -1,4 +1,5 @@
 import {
+  Sun,
   CloudSun,
   Cloud,
   CloudRain,

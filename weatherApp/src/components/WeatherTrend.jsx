@@ -1,442 +1,522 @@
 import {
   TrendingUp,
-  TrendingDown,
-  Thermometer,
-  CloudRain,
-  Wind,
   Droplets,
+  Wind,
+  CloudRain,
 } from "lucide-react";
 
-const temperatureData = [
-  { day: "Fri", high: 30, low: 24 },
-  { day: "Sat", high: 29, low: 23 },
-  { day: "Sun", high: 30, low: 24 },
-  { day: "Mon", high: 32, low: 25 },
-  { day: "Tue", high: 33, low: 25 },
-  { day: "Wed", high: 30, low: 24 },
-  { day: "Thu", high: 28, low: 23 },
-];
+function getStartIndex(hourly, currentTime) {
+  const index = hourly.time.findIndex(
+    (time) => time >= currentTime
+  );
 
-const rainData = [
-  { day: "Fri", value: 20 },
-  { day: "Sat", value: 55 },
-  { day: "Sun", value: 35 },
-  { day: "Mon", value: 18 },
-  { day: "Tue", value: 22 },
-  { day: "Wed", value: 68 },
-  { day: "Thu", value: 72 },
-];
+  return index >= 0 ? index : 0;
+}
 
-const windData = [
-  { day: "Fri", value: 12 },
-  { day: "Sat", value: 14 },
-  { day: "Sun", value: 11 },
-  { day: "Mon", value: 10 },
-  { day: "Tue", value: 13 },
-  { day: "Wed", value: 17 },
-  { day: "Thu", value: 15 },
-];
+function getBarHeight(value, maxValue) {
+  if (!maxValue || maxValue === 0) return 5;
 
-const humidityData = [
-  { day: "Fri", value: 74 },
-  { day: "Sat", value: 78 },
-  { day: "Sun", value: 76 },
-  { day: "Mon", value: 69 },
-  { day: "Tue", value: 67 },
-  { day: "Wed", value: 81 },
-  { day: "Thu", value: 84 },
-];
+  return Math.max(
+    8,
+    Math.min(100, (value / maxValue) * 100)
+  );
+}
 
-function WeatherTrends() {
-  return (
-    <section className="w-full bg-[#f7f7f3] py-10">
-      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
+function formatHour(time) {
+  if (!time) return "--";
 
-        {/* Header */}
-        <div className="mb-6 flex items-end justify-between">
+  const hour = Number(
+    time.split("T")[1]?.split(":")[0]
+  );
 
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-black/35">
-              Patterns
-            </p>
+  if (Number.isNaN(hour)) return "--";
 
-            <h2 className="mt-1 text-2xl font-semibold tracking-tight">
-              Weather Trends
-            </h2>
+  const suffix = hour >= 12 ? "PM" : "AM";
+  const displayHour = hour % 12 || 12;
+
+  return `${displayHour} ${suffix}`;
+}
+
+function WeatherTrends({ weather, unit }) {
+  if (!weather?.hourly || !weather?.current) {
+    return (
+      <section className="w-full bg-[#f7f7f3]">
+        <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
+          <div className="h-7 w-48 animate-pulse rounded bg-black/5" />
+
+          <div className="mt-6 grid gap-3 lg:grid-cols-2">
+            <div className="h-72 animate-pulse rounded-[24px] bg-white" />
+            <div className="h-72 animate-pulse rounded-[24px] bg-white" />
           </div>
+        </div>
+      </section>
+    );
+  }
 
-          <p className="hidden text-sm text-black/35 sm:block">
-            Next 7 days
+  const { hourly, current } = weather;
+
+  const startIndex = getStartIndex(
+    hourly,
+    current.time
+  );
+
+  /*
+   * Next 24 hours
+   */
+  const times = hourly.time.slice(
+    startIndex,
+    startIndex + 24
+  );
+
+  const temperatures =
+    hourly.temperature_2m?.slice(
+      startIndex,
+      startIndex + 24
+    ) || [];
+
+  const precipitation =
+    hourly.precipitation?.slice(
+      startIndex,
+      startIndex + 24
+    ) || [];
+
+  const precipitationProbability =
+    hourly.precipitation_probability?.slice(
+      startIndex,
+      startIndex + 24
+    ) || [];
+
+  const wind =
+    hourly.wind_speed_10m?.slice(
+      startIndex,
+      startIndex + 24
+    ) || [];
+
+  const humidity =
+    hourly.relative_humidity_2m?.slice(
+      startIndex,
+      startIndex + 24
+    ) || [];
+
+  const maxTemperature = Math.max(
+    ...temperatures.filter((value) => value != null)
+  );
+
+  const minTemperature = Math.min(
+    ...temperatures.filter((value) => value != null)
+  );
+
+  const maxWind = Math.max(
+    ...wind.filter((value) => value != null)
+  );
+
+  const maxHumidity = Math.max(
+    ...humidity.filter((value) => value != null)
+  );
+
+  const maxRain = Math.max(
+    ...precipitation.filter((value) => value != null),
+    1
+  );
+
+  /*
+   * Show every 3rd hour on charts
+   * so the UI doesn't become overcrowded.
+   */
+  const chartPoints = times
+    .map((time, index) => ({
+      time,
+      temperature: temperatures[index],
+      precipitation: precipitation[index],
+      precipitationProbability:
+        precipitationProbability[index],
+      wind: wind[index],
+      humidity: humidity[index],
+    }))
+    .filter((_, index) => index % 3 === 0);
+
+  /*
+   * Temperature SVG graph
+   */
+  const graphWidth = 800;
+  const graphHeight = 220;
+
+  const validTemps = temperatures.filter(
+    (value) => value != null
+  );
+
+  const tempRange =
+    maxTemperature - minTemperature || 1;
+
+  const temperaturePoints = temperatures
+    .map((temperature, index) => {
+      if (temperature == null) return null;
+
+      const x =
+        (index / Math.max(temperatures.length - 1, 1)) *
+        graphWidth;
+
+      const y =
+        graphHeight -
+        ((temperature - minTemperature) /
+          tempRange) *
+          170 -
+        25;
+
+      return `${x},${y}`;
+    })
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <section className="w-full bg-[#f7f7f3]">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
+
+        {/* Heading */}
+        <div className="mb-6">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-black/35">
+            Next 24 Hours
           </p>
 
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-[#171717]">
+            Weather Trends
+          </h2>
         </div>
 
         {/* Temperature Trend */}
-        <TemperatureChart />
+        <div className="rounded-[24px] border border-black/5 bg-white p-5 sm:p-6">
 
-        {/* Small Trend Cards */}
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-black/30">
+                Temperature
+              </p>
 
-          <TrendCard
-            title="Precipitation"
-            value="72%"
-            description="Highest chance Thursday"
-            icon={CloudRain}
-            trend="up"
-          >
-            <MiniBarChart data={rainData} />
-          </TrendCard>
+              <div className="mt-2 flex items-end gap-2">
+                <p className="text-3xl font-semibold tracking-tight text-[#171717]">
+                  {current.temperature_2m != null
+                    ? Math.round(
+                        current.temperature_2m
+                      )
+                    : "--"}
+                  °
+                </p>
 
-          <TrendCard
-            title="Wind"
-            value="17 km/h"
-            description="Peak wind Wednesday"
-            icon={Wind}
-            trend="up"
-          >
-            <MiniBarChart data={windData} />
-          </TrendCard>
+                <p className="pb-1 text-xs text-black/35">
+                  °{unit}
+                </p>
+              </div>
+            </div>
 
-          <TrendCard
-            title="Humidity"
-            value="84%"
-            description="Highest level Thursday"
-            icon={Droplets}
-            trend="up"
-          >
-            <MiniBarChart data={humidityData} />
-          </TrendCard>
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f3f3ef]">
+              <TrendingUp
+                size={19}
+                strokeWidth={1.7}
+              />
+            </div>
+          </div>
 
+          {/* Graph */}
+          <div className="mt-8 overflow-hidden">
+            <svg
+              viewBox={`0 0 ${graphWidth} ${graphHeight}`}
+              className="h-[220px] w-full"
+              preserveAspectRatio="none"
+            >
+              {/* Horizontal guides */}
+              <line
+                x1="0"
+                y1="25"
+                x2={graphWidth}
+                y2="25"
+                stroke="currentColor"
+                strokeOpacity="0.06"
+              />
+
+              <line
+                x1="0"
+                y1="110"
+                x2={graphWidth}
+                y2="110"
+                stroke="currentColor"
+                strokeOpacity="0.06"
+              />
+
+              <line
+                x1="0"
+                y1="195"
+                x2={graphWidth}
+                y2="195"
+                stroke="currentColor"
+                strokeOpacity="0.06"
+              />
+
+              {/* Temperature line */}
+              {temperaturePoints && (
+                <polyline
+                  points={temperaturePoints}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              )}
+            </svg>
+          </div>
+
+          {/* Time labels */}
+          <div className="grid grid-cols-8 gap-2">
+            {chartPoints.slice(0, 8).map((item) => (
+              <p
+                key={item.time}
+                className="text-center font-mono text-[8px] uppercase tracking-wider text-black/25"
+              >
+                {formatHour(item.time)}
+              </p>
+            ))}
+          </div>
+
+          {/* Min Max */}
+          <div className="mt-5 flex items-center gap-6 border-t border-black/5 pt-4">
+
+            <div>
+              <p className="font-mono text-[8px] uppercase tracking-wider text-black/25">
+                24h Low
+              </p>
+
+              <p className="mt-1 text-sm font-semibold">
+                {validTemps.length
+                  ? `${Math.round(
+                      minTemperature
+                    )}°`
+                  : "--"}
+              </p>
+            </div>
+
+            <div>
+              <p className="font-mono text-[8px] uppercase tracking-wider text-black/25">
+                24h High
+              </p>
+
+              <p className="mt-1 text-sm font-semibold">
+                {validTemps.length
+                  ? `${Math.round(
+                      maxTemperature
+                    )}°`
+                  : "--"}
+              </p>
+            </div>
+
+          </div>
         </div>
 
+        {/* Other Trends */}
+        <div className="mt-3 grid gap-3 lg:grid-cols-3">
+
+          {/* Rain */}
+          <div className="rounded-[24px] border border-black/5 bg-white p-5">
+
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-black/30">
+                  Precipitation
+                </p>
+
+                <h3 className="mt-1 text-base font-semibold">
+                  Rain Trend
+                </h3>
+              </div>
+
+              <CloudRain
+                size={19}
+                strokeWidth={1.6}
+                className="text-black/30"
+              />
+            </div>
+
+            <div className="mt-7 flex h-28 items-end gap-1.5">
+              {chartPoints.map((item) => (
+                <div
+                  key={item.time}
+                  className="flex h-full flex-1 items-end"
+                >
+                  <div
+                    className="w-full rounded-t-md bg-black/15"
+                    style={{
+                      height: `${getBarHeight(
+                        item.precipitation || 0,
+                        maxRain
+                      )}%`,
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-5 flex items-center justify-between border-t border-black/5 pt-4">
+              <div>
+                <p className="font-mono text-[8px] uppercase tracking-wider text-black/25">
+                  Probability
+                </p>
+
+                <p className="mt-1 text-sm font-semibold">
+                  {currentIndexValue(
+                    precipitationProbability,
+                    0
+                  ) != null
+                    ? `${Math.round(
+                        currentIndexValue(
+                          precipitationProbability,
+                          0
+                        )
+                      )}%`
+                    : "--"}
+                </p>
+              </div>
+
+              <div className="text-right">
+                <p className="font-mono text-[8px] uppercase tracking-wider text-black/25">
+                  Expected
+                </p>
+
+                <p className="mt-1 text-sm font-semibold">
+                  {precipitation[0] != null
+                    ? `${precipitation[0].toFixed(
+                        1
+                      )} mm`
+                    : "--"}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Wind */}
+          <div className="rounded-[24px] border border-black/5 bg-white p-5">
+
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-black/30">
+                  Wind
+                </p>
+
+                <h3 className="mt-1 text-base font-semibold">
+                  Wind Trend
+                </h3>
+              </div>
+
+              <Wind
+                size={19}
+                strokeWidth={1.6}
+                className="text-black/30"
+              />
+            </div>
+
+            <div className="mt-7 flex h-28 items-end gap-1.5">
+              {chartPoints.map((item) => (
+                <div
+                  key={item.time}
+                  className="flex h-full flex-1 items-end"
+                >
+                  <div
+                    className="w-full rounded-t-md bg-black/15"
+                    style={{
+                      height: `${getBarHeight(
+                        item.wind || 0,
+                        maxWind
+                      )}%`,
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-5 border-t border-black/5 pt-4">
+              <p className="font-mono text-[8px] uppercase tracking-wider text-black/25">
+                Current Wind
+              </p>
+
+              <p className="mt-1 text-sm font-semibold">
+                {current.wind_speed_10m != null
+                  ? `${Math.round(
+                      current.wind_speed_10m
+                    )} km/h`
+                  : "--"}
+              </p>
+            </div>
+          </div>
+
+          {/* Humidity */}
+          <div className="rounded-[24px] border border-black/5 bg-white p-5">
+
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-black/30">
+                  Moisture
+                </p>
+
+                <h3 className="mt-1 text-base font-semibold">
+                  Humidity Trend
+                </h3>
+              </div>
+
+              <Droplets
+                size={19}
+                strokeWidth={1.6}
+                className="text-black/30"
+              />
+            </div>
+
+            <div className="mt-7 flex h-28 items-end gap-1.5">
+              {chartPoints.map((item) => (
+                <div
+                  key={item.time}
+                  className="flex h-full flex-1 items-end"
+                >
+                  <div
+                    className="w-full rounded-t-md bg-black/15"
+                    style={{
+                      height: `${getBarHeight(
+                        item.humidity || 0,
+                        maxHumidity
+                      )}%`,
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-5 border-t border-black/5 pt-4">
+              <p className="font-mono text-[8px] uppercase tracking-wider text-black/25">
+                Current Humidity
+              </p>
+
+              <p className="mt-1 text-sm font-semibold">
+                {current.relative_humidity_2m !=
+                null
+                  ? `${Math.round(
+                      current.relative_humidity_2m
+                    )}%`
+                  : "--"}
+              </p>
+            </div>
+          </div>
+
+        </div>
       </div>
     </section>
   );
 }
 
-/* ---------------------------------- */
-/* Temperature Chart                  */
-/* ---------------------------------- */
-
-function TemperatureChart() {
-  const width = 900;
-  const height = 280;
-
-  const chartLeft = 50;
-  const chartRight = 30;
-  const chartTop = 35;
-  const chartBottom = 45;
-
-  const chartWidth = width - chartLeft - chartRight;
-  const chartHeight = height - chartTop - chartBottom;
-
-  const maxTemp = 35;
-  const minTemp = 20;
-
-  const getX = (index) =>
-    chartLeft +
-    (index / (temperatureData.length - 1)) * chartWidth;
-
-  const getY = (temperature) =>
-    chartTop +
-    ((maxTemp - temperature) / (maxTemp - minTemp)) *
-      chartHeight;
-
-  const highPoints = temperatureData
-    .map((item, index) => `${getX(index)},${getY(item.high)}`)
-    .join(" ");
-
-  const lowPoints = temperatureData
-    .map((item, index) => `${getX(index)},${getY(item.low)}`)
-    .join(" ");
-
-  return (
-    <div className="overflow-hidden rounded-[28px] border border-black/10 bg-white p-5 sm:p-7">
-
-      {/* Chart Header */}
-      <div className="flex items-start justify-between">
-
-        <div>
-          <div className="flex items-center gap-2">
-
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f1f1ed]">
-              <Thermometer
-                size={17}
-                strokeWidth={1.7}
-              />
-            </div>
-
-            <p className="text-sm font-medium">
-              Temperature Trend
-            </p>
-
-          </div>
-
-          <div className="mt-5 flex items-end gap-3">
-
-            <span className="text-3xl font-medium tracking-tight">
-              30°
-            </span>
-
-            <div className="mb-1 flex items-center gap-1 text-xs text-black/40">
-              <TrendingUp size={13} />
-              +3° this week
-            </div>
-
-          </div>
-        </div>
-
-        {/* Legend */}
-        <div className="hidden items-center gap-4 sm:flex">
-
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#171717]" />
-            <span className="text-[10px] text-black/40">
-              High
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-black/25" />
-            <span className="text-[10px] text-black/40">
-              Low
-            </span>
-          </div>
-
-        </div>
-
-      </div>
-
-      {/* Chart */}
-      <div className="mt-6 w-full overflow-x-auto">
-
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          className="h-[260px] min-w-[700px] w-full"
-          preserveAspectRatio="none"
-        >
-
-          {/* Horizontal Grid */}
-          {[20, 25, 30, 35].map((temperature) => {
-            const y = getY(temperature);
-
-            return (
-              <g key={temperature}>
-
-                <line
-                  x1={chartLeft}
-                  x2={width - chartRight}
-                  y1={y}
-                  y2={y}
-                  stroke="currentColor"
-                  className="text-black/5"
-                />
-
-                <text
-                  x="0"
-                  y={y + 4}
-                  fontSize="10"
-                  fill="currentColor"
-                  className="text-black/30"
-                >
-                  {temperature}°
-                </text>
-
-              </g>
-            );
-          })}
-
-          {/* High Line */}
-          <polyline
-            points={highPoints}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="text-[#171717]"
-          />
-
-          {/* Low Line */}
-          <polyline
-            points={lowPoints}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeDasharray="5 5"
-            className="text-black/25"
-          />
-
-          {/* High Points */}
-          {temperatureData.map((item, index) => (
-            <g key={`high-${item.day}`}>
-
-              <circle
-                cx={getX(index)}
-                cy={getY(item.high)}
-                r="5"
-                fill="currentColor"
-                className="text-[#171717]"
-              />
-
-              <text
-                x={getX(index)}
-                y={getY(item.high) - 12}
-                textAnchor="middle"
-                fontSize="10"
-                fill="currentColor"
-                className="text-black/55"
-              >
-                {item.high}°
-              </text>
-
-            </g>
-          ))}
-
-          {/* Low Points */}
-          {temperatureData.map((item, index) => (
-            <circle
-              key={`low-${item.day}`}
-              cx={getX(index)}
-              cy={getY(item.low)}
-              r="3"
-              fill="currentColor"
-              className="text-black/30"
-            />
-          ))}
-
-          {/* Days */}
-          {temperatureData.map((item, index) => (
-            <text
-              key={item.day}
-              x={getX(index)}
-              y={height - 12}
-              textAnchor="middle"
-              fontSize="10"
-              fill="currentColor"
-              className="text-black/35"
-            >
-              {item.day}
-            </text>
-          ))}
-
-        </svg>
-
-      </div>
-
-    </div>
-  );
-}
-
-/* ---------------------------------- */
-/* Trend Card                         */
-/* ---------------------------------- */
-
-function TrendCard({
-  title,
-  value,
-  description,
-  icon: Icon,
-  trend,
-  children,
-}) {
-  return (
-    <div className="rounded-[26px] border border-black/10 bg-white p-5">
-
-      <div className="flex items-center justify-between">
-
-        <div className="flex items-center gap-3">
-
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f1f1ed]">
-            <Icon
-              size={17}
-              strokeWidth={1.7}
-            />
-          </div>
-
-          <p className="text-sm font-medium">
-            {title}
-          </p>
-
-        </div>
-
-        {trend === "up" ? (
-          <TrendingUp
-            size={16}
-            className="text-black/30"
-          />
-        ) : (
-          <TrendingDown
-            size={16}
-            className="text-black/30"
-          />
-        )}
-
-      </div>
-
-      <div className="mt-6">
-
-        <p className="text-3xl font-medium tracking-tight">
-          {value}
-        </p>
-
-        <p className="mt-1 text-[11px] text-black/35">
-          {description}
-        </p>
-
-      </div>
-
-      <div className="mt-5">
-        {children}
-      </div>
-
-    </div>
-  );
-}
-
-/* ---------------------------------- */
-/* Mini Bar Chart                     */
-/* ---------------------------------- */
-
-function MiniBarChart({ data }) {
-  const max = Math.max(...data.map((item) => item.value));
-
-  return (
-    <div className="flex h-20 items-end gap-2">
-
-      {data.map((item) => {
-
-        const height = Math.max(
-          (item.value / max) * 100,
-          8
-        );
-
-        return (
-          <div
-            key={item.day}
-            className="flex h-full flex-1 flex-col justify-end"
-          >
-
-            <div
-              className="w-full rounded-t-md bg-[#171717]/15 transition-all duration-200 hover:bg-[#171717]/30"
-              style={{
-                height: `${height}%`,
-              }}
-              title={`${item.day}: ${item.value}`}
-            />
-
-            <p className="mt-2 text-center font-mono text-[8px] text-black/25">
-              {item.day}
-            </p>
-
-          </div>
-        );
-      })}
-
-    </div>
-  );
+/*
+ * Small helper to safely read an array value.
+ */
+function currentIndexValue(array, index) {
+  if (!array || array[index] == null) {
+    return null;
+  }
+
+  return array[index];
 }
 
 export default WeatherTrends;

@@ -1,5 +1,8 @@
-const WEATHER_API_URL = "https://api.open-meteo.com/v1/forecast";
-const GEOCODING_API_URL = "https://geocoding-api.open-meteo.com/v1/search";
+const WEATHER_API_URL =
+  "https://api.open-meteo.com/v1/forecast";
+
+const GEOCODING_API_URL =
+  "https://geocoding-api.open-meteo.com/v1/search";
 
 /**
  * Search cities / locations
@@ -30,7 +33,6 @@ export async function searchLocation(query) {
 
   return data.results || [];
 }
-
 
 /**
  * Get weather forecast
@@ -87,13 +89,9 @@ export async function getWeather(
     ].join(","),
 
     temperature_unit: temperatureUnit,
-
     wind_speed_unit: "kmh",
-
     precipitation_unit: "mm",
-
     timezone: "auto",
-
     forecast_days: "7",
   });
 

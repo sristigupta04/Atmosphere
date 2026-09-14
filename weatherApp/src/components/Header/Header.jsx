@@ -1,156 +1,437 @@
-import {Menu, Search , Settings ,Sparkles, X}  from 'lucide-react'
+import {
+  Menu,
+  Search,
+  Settings,
+  Sparkles,
+  X,
+  Sun,
+  Moon,
+} from "lucide-react";
 
+import { useState } from "react";
 
-import { useState } from 'react';
-
-
-const navigationItems =[
-    "Discover", "weather ", "maps", "Hourly", "Monthly", "AIR quality",
-    "Alerts", "History"
-]
-
+const navigationItems = [
+  {
+    label: "Discover",
+    id: "location",
+  },
+  {
+    label: "Weather",
+    id: "main-weather",
+  },
+  {
+    label: "Maps",
+    id: "weather-map",
+  },
+  {
+    label: "Hourly",
+    id: "hourly",
+  },
+  {
+    label: "Monthly",
+    id: "daily-forecast",
+  },
+  {
+    label: "Air Quality",
+    id: "weather-details",
+  },
+  {
+    label: "Alerts",
+    id: "daily-summary",
+  },
+  {
+    label: "History",
+    id: "weather-trends",
+  },
+];
 
 function Header() {
-    const [search, setsearch] = useState("");
-    const [menu, setmenu] = useState(false);
+  const [search, setSearch] = useState("");
 
+  const [mobileMenuOpen, setMobileMenuOpen] =
+    useState(false);
 
-    const handle =(event) =>{
-        event.preventDefault();
-        const value = search.trim();
-        if(!value){
-            return;
-        }
-        console.log("search value is empty", value);
+  const [settingsOpen, setSettingsOpen] =
+    useState(false);
+
+  const [personalizeOpen, setPersonalizeOpen] =
+    useState(false);
+
+  // ---------------------------------------------
+  // NAVIGATION
+  // ---------------------------------------------
+
+  const handleNavigation = (id) => {
+    const section = document.getElementById(id);
+
+    if (section) {
+      section.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
     }
-        return (
-            <header className="sticky top-0 z-50 border-b border-white/10 bg-white/50 backdrop-blur-md">
-                <div className="mx-auto flex h-70 items-center justify-between gap-5 px-4 sm:px-6 lg:px-8">
-                    <div className="flex shrink-0 items-center gap-2">
-                        <div className="flex h-9 w-9 items-center jusstify-center rounded-lg bg-white/10 text-white">
 
-<span className="text-lg font-bold">WW  </span> 
+    setMobileMenuOpen(false);
+  };
 
+  // ---------------------------------------------
+  // SEARCH
+  // ---------------------------------------------
 
-</div>
-<span className="hidden text-xl font-semibold tracking-tight sm:block">Weather App</span>
-</div>
+  const handleSearch = (event) => {
+    event.preventDefault();
 
+    if (!search.trim()) {
+      return;
+    }
 
-<form onSubmit={handle} className="hidden flex-1 justify-center md:flex ">
-    <div className="relative w-full max-w-lg">
-        <search  size={21} storkeWidth={2} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50" />
-        <input type="text" value={search} onChange={(e) => setsearch(e.target.value)} placeholder="Search for a city" className="w-full rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white placeholder:text-white/50 focus:border-white/20 focus:ring-1 focus:ring-white/20" />
-    </div>
-</form>
+    console.log("Search:", search);
 
+    // Scroll to the main weather section
+    handleNavigation("main-weather");
+  };
 
-<div className="hidden shrink-0 items-center gap-3 md:flex">
-    <button type="button" className="rounded-lg bg-white/5 px-3 py-2 text-sm font-medium text-white hover:bg-white/10">
-        <Settings size={21} strokeWidth={2} />
-    </button>
-</div>
+  return (
+    <header className="sticky top-0 z-[100] w-full border-b border-black/5 bg-[#f7f7f3]/95 backdrop-blur">
 
+      {/* =================================================
+          MAIN HEADER
+      ================================================= */}
 
+      <div className="mx-auto flex h-[70px] w-full max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-8">
 
-        <button
-          type="button"
-          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMobileMenuOpen((value) => !value)}
-          className="ml-auto rounded-lg p-2 text-gray-300 transition hover:bg-white/10 hover:text-white md:hidden"
-        >
-          {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
-      </div>
+        {/* LEFT */}
 
+        <div className="flex items-center gap-3">
 
+          {/* Mobile Menu */}
 
-
-
-      <div className="border-t border-white/5">
-      <div className="mx-auto flex max-w-[1600px] items-center px-4 sm:px-6 lg:px-8">
-        <button type="button" aria-label="Discover" className=" mr-5 hidden shrink-0 rounded-lg p-2 text-gray-300 transisition hover:bg-white/10 hover:text-white md:block">
-        <Menu size={21} />
-          </button>
-          <nav className="hidden min-w-0 flex-1 items-center gap-7 overflow-x-auto md:flex">
-            {navigationItems.map((item) => {
-              const active = item === "Weather";
-
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  className={`relative whitespace-nowrap py-4 text-[14px] font-medium transition ${
-                    active
-                      ? "text-white"
-                      : "text-gray-300 hover:text-white"
-                  }`}
-                >
-                  {item}
-
-                  {active && (
-                    <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-white" />
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Personalize */}
           <button
             type="button"
-            className="ml-auto hidden shrink-0 items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/10 lg:flex"
+            onClick={() =>
+              setMobileMenuOpen(
+                !mobileMenuOpen
+              )
+            }
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white transition hover:border-black/20 lg:hidden"
           >
-            <Sparkles size={16} />
-            Personalize
+            {mobileMenuOpen ? (
+              <X
+                size={18}
+                strokeWidth={1.8}
+              />
+            ) : (
+              <Menu
+                size={18}
+                strokeWidth={1.8}
+              />
+            )}
+          </button>
+
+          {/* Logo */}
+
+          <button
+            type="button"
+            onClick={() =>
+              window.scrollTo({
+                top: 0,
+                behavior: "smooth",
+              })
+            }
+            className="flex items-center gap-3"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#171717] text-white">
+              <Sparkles
+                size={17}
+                strokeWidth={1.7}
+              />
+            </div>
+
+            <div className="hidden text-left sm:block">
+              <p className="text-sm font-semibold tracking-tight text-[#171717]">
+                Weather
+              </p>
+
+              <p className="font-mono text-[8px] uppercase tracking-[0.16em] text-black/30">
+                Forecast
+              </p>
+            </div>
           </button>
         </div>
-      </div>
 
-      {/* Mobile navigation */}
-      {mobileMenuOpen && (
-        <div className="border-t border-white/10 bg-[#1a1a1a] px-4 py-4 md:hidden">
+        {/* =================================================
+            DESKTOP NAV
+        ================================================= */}
+
+        <nav className="hidden items-center gap-1 lg:flex">
+
+          {navigationItems.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() =>
+                handleNavigation(item.id)
+              }
+              className={`rounded-full px-3 py-2 text-[11px] transition ${
+                item.label === "Weather"
+                  ? "bg-[#171717] text-white"
+                  : "text-black/45 hover:bg-white hover:text-black"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+
+        </nav>
+
+        {/* =================================================
+            RIGHT SIDE
+        ================================================= */}
+
+        <div className="relative flex items-center gap-2">
+
+          {/* SEARCH */}
+
           <form
-            onSubmit={handleSearchSubmit}
-            className="relative mb-4"
+            onSubmit={handleSearch}
+            className="hidden items-center rounded-full border border-black/10 bg-white px-3 sm:flex"
           >
             <Search
-              size={19}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+              size={15}
+              strokeWidth={1.7}
+              className="text-black/30"
             />
 
             <input
-              type="search"
+              type="text"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search the web"
-              className="h-11 w-full rounded-full bg-white px-12 text-sm text-gray-900 outline-none"
+              onChange={(event) =>
+                setSearch(event.target.value)
+              }
+              placeholder="Search"
+              className="w-20 bg-transparent px-2 py-2 text-xs outline-none placeholder:text-black/30 md:w-24"
             />
           </form>
 
-          <nav className="grid grid-cols-2 gap-1">
-            {navigationItems.map((item) => {
-              const active = item === "Weather";
+          {/* PERSONALIZE */}
 
-              return (
+          <button
+            type="button"
+            onClick={() =>
+              setPersonalizeOpen(
+                !personalizeOpen
+              )
+            }
+            className="hidden h-10 items-center gap-2 rounded-full border border-black/10 bg-white px-3 text-xs text-black/55 transition hover:border-black/20 md:flex"
+          >
+            <Sparkles
+              size={15}
+              strokeWidth={1.7}
+            />
+
+            <span>Personalize</span>
+          </button>
+
+          {/* PERSONALIZE DROPDOWN */}
+
+          {personalizeOpen && (
+            <div className="absolute right-12 top-12 z-[200] w-56 rounded-2xl border border-black/10 bg-white p-4 shadow-xl">
+
+              <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-black/30">
+                Personalize
+              </p>
+
+              <p className="mt-2 text-xs leading-5 text-black/45">
+                Weather preferences can be
+                customized from the toolbar.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setPersonalizeOpen(false);
+                  handleNavigation(
+                    "location"
+                  );
+                }}
+                className="mt-3 w-full rounded-xl bg-[#171717] px-3 py-2 text-xs text-white"
+              >
+                Open Preferences
+              </button>
+            </div>
+          )}
+
+          {/* SETTINGS */}
+
+          <button
+            type="button"
+            onClick={() =>
+              setSettingsOpen(
+                !settingsOpen
+              )
+            }
+            className={`flex h-10 w-10 items-center justify-center rounded-full border transition ${
+              settingsOpen
+                ? "border-black/20 bg-[#171717] text-white"
+                : "border-black/10 bg-white text-black/50 hover:border-black/20"
+            }`}
+            aria-label="Settings"
+          >
+            <Settings
+              size={17}
+              strokeWidth={1.7}
+            />
+          </button>
+
+          {/* SETTINGS PANEL */}
+
+          {settingsOpen && (
+            <div className="absolute right-0 top-12 z-[200] w-64 rounded-2xl border border-black/10 bg-white p-5 shadow-xl">
+
+              <div className="flex items-center justify-between">
+
+                <div>
+                  <p className="text-sm font-semibold text-[#171717]">
+                    Settings
+                  </p>
+
+                  <p className="mt-1 text-[10px] text-black/35">
+                    Weather app preferences
+                  </p>
+                </div>
+
                 <button
-                  key={item}
                   type="button"
-                  className={`rounded-lg px-3 py-3 text-left text-sm transition ${
-                    active
-                      ? "bg-white/10 font-semibold text-white"
-                      : "text-gray-300 hover:bg-white/5 hover:text-white"
-                  }`}
+                  onClick={() =>
+                    setSettingsOpen(false)
+                  }
+                  className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-black/5"
                 >
-                  {item}
+                  <X
+                    size={14}
+                    strokeWidth={1.7}
+                  />
                 </button>
-              );
-            })}
-          </nav>
+
+              </div>
+
+              <div className="mt-5 space-y-2">
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleNavigation(
+                      "location"
+                    )
+                  }
+                  className="flex w-full items-center justify-between rounded-xl bg-[#f7f7f3] px-3 py-3 text-left text-xs text-black/60"
+                >
+                  <span>
+                    Location preferences
+                  </span>
+
+                  <span>→</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleNavigation(
+                      "weather-details"
+                    )
+                  }
+                  className="flex w-full items-center justify-between rounded-xl bg-[#f7f7f3] px-3 py-3 text-left text-xs text-black/60"
+                >
+                  <span>
+                    Weather details
+                  </span>
+
+                  <span>→</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleNavigation(
+                      "weather-map"
+                    )
+                  }
+                  className="flex w-full items-center justify-between rounded-xl bg-[#f7f7f3] px-3 py-3 text-left text-xs text-black/60"
+                >
+                  <span>
+                    Open weather map
+                  </span>
+
+                  <span>→</span>
+                </button>
+
+              </div>
+
+            </div>
+          )}
+
+        </div>
+      </div>
+
+      {/* =================================================
+          MOBILE MENU
+      ================================================= */}
+
+      {mobileMenuOpen && (
+        <div className="border-t border-black/5 bg-white lg:hidden">
+
+          <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6">
+
+            {/* Mobile Search */}
+
+            <form
+              onSubmit={handleSearch}
+              className="mb-3 flex items-center rounded-2xl border border-black/10 bg-[#f7f7f3] px-3"
+            >
+              <Search
+                size={15}
+                strokeWidth={1.7}
+                className="text-black/30"
+              />
+
+              <input
+                type="text"
+                value={search}
+                onChange={(event) =>
+                  setSearch(event.target.value)
+                }
+                placeholder="Search..."
+                className="w-full bg-transparent px-3 py-3 text-sm outline-none"
+              />
+            </form>
+
+            {/* Mobile Navigation */}
+
+            <div className="grid gap-1">
+
+              {navigationItems.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() =>
+                    handleNavigation(
+                      item.id
+                    )
+                  }
+                  className="rounded-xl px-4 py-3 text-left text-sm text-black/55 transition hover:bg-[#f7f7f3]"
+                >
+                  {item.label}
+                </button>
+              ))}
+
+            </div>
+
+          </div>
         </div>
       )}
+
     </header>
   );
-};
+}
 
 export default Header;
