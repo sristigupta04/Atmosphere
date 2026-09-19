@@ -6,12 +6,15 @@ import {
   Umbrella,
   CheckCircle2,
   AlertTriangle,
+  Thermometer,
 } from "lucide-react";
 
 function getWeatherLabel(code) {
   if (code === 0) return "clear skies";
-  if (code === 1 || code === 2) return "partly cloudy skies";
+  if ([1, 2].includes(code)) return "partly cloudy skies";
   if (code === 3) return "cloudy skies";
+
+  if ([45, 48].includes(code)) return "foggy conditions";
 
   if ([51, 53, 55, 56, 57].includes(code)) {
     return "drizzly conditions";
@@ -19,6 +22,10 @@ function getWeatherLabel(code) {
 
   if ([61, 63, 65, 66, 67].includes(code)) {
     return "rainy conditions";
+  }
+
+  if ([71, 73, 75, 77, 85, 86].includes(code)) {
+    return "snowy conditions";
   }
 
   if ([80, 81, 82].includes(code)) {
@@ -67,39 +74,26 @@ function getWindAdvice(wind) {
 function DailySummary({ weather, unit }) {
   if (!weather?.current || !weather?.daily) {
     return (
-      <section className="w-full bg-[#f7f7f3]">
+      <section className="w-full bg-[#f6f7f4]">
         <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
-          <div className="h-7 w-48 animate-pulse rounded bg-black/5" />
+          <div className="h-3 w-24 animate-pulse rounded-full bg-black/5" />
+          <div className="mt-2 h-8 w-52 animate-pulse rounded-lg bg-black/5" />
 
-          <div className="mt-6 h-64 animate-pulse rounded-[24px] bg-white" />
+          <div className="mt-6 h-64 animate-pulse rounded-[26px] bg-white" />
         </div>
       </section>
     );
   }
 
-  const { current, daily, hourly } = weather;
-
-  const currentIndex =
-    hourly?.time?.findIndex(
-      (time) => time >= current.time
-    ) ?? 0;
-
-  const hourlyIndex =
-    currentIndex >= 0 ? currentIndex : 0;
+  const { current, daily } = weather;
 
   const todayCode = daily.weather_code?.[0];
 
-  const todayHigh =
-    daily.temperature_2m_max?.[0];
+  const todayHigh = daily.temperature_2m_max?.[0];
+  const todayLow = daily.temperature_2m_min?.[0];
 
-  const todayLow =
-    daily.temperature_2m_min?.[0];
-
-  const todayFeelsHigh =
-    daily.apparent_temperature_max?.[0];
-
-  const todayFeelsLow =
-    daily.apparent_temperature_min?.[0];
+  const feelsHigh = daily.apparent_temperature_max?.[0];
+  const feelsLow = daily.apparent_temperature_min?.[0];
 
   const rainProbability =
     daily.precipitation_probability_max?.[0];
@@ -113,7 +107,7 @@ function DailySummary({ weather, unit }) {
   const uv =
     daily.uv_index_max?.[0];
 
-  const currentTemperature =
+  const temperature =
     current.temperature_2m;
 
   const feelsLike =
@@ -128,10 +122,6 @@ function DailySummary({ weather, unit }) {
   const condition =
     getWeatherLabel(todayCode);
 
-  /*
-   * Determine whether today looks comfortable,
-   * rainy or windy.
-   */
   const hasHighRain =
     rainProbability != null &&
     rainProbability >= 60;
@@ -162,12 +152,12 @@ function DailySummary({ weather, unit }) {
   overallMessage += ".";
 
   return (
-    <section className="w-full bg-[#f7f7f3]">
+    <section className="w-full bg-[#f6f7f4]">
       <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
 
-        {/* Heading */}
+        {/* Header */}
         <div className="mb-6">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-black/35">
+          <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-black/30">
             Your Day
           </p>
 
@@ -177,19 +167,18 @@ function DailySummary({ weather, unit }) {
         </div>
 
         {/* Main Summary */}
-        <div className="rounded-[26px] bg-[#171717] p-6 text-white sm:p-8">
+        <div className="relative overflow-hidden rounded-[28px] bg-[#171717] p-6 text-white shadow-[0_15px_45px_rgba(0,0,0,0.10)] sm:p-8">
+          
+          <div className="absolute -right-20 -top-20 h-56 w-56 rounded-full bg-white/[0.05] blur-3xl" />
+          <div className="absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-white/[0.04] blur-3xl" />
 
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
 
-            {/* Main Message */}
+            {/* Message */}
             <div className="max-w-2xl">
-
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10">
-                  <Sun
-                    size={19}
-                    strokeWidth={1.6}
-                  />
+                  <Sun size={19} strokeWidth={1.6} />
                 </div>
 
                 <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/40">
@@ -202,26 +191,25 @@ function DailySummary({ weather, unit }) {
               </h3>
 
               <p className="mt-4 max-w-xl text-sm leading-6 text-white/45">
-                Currently it is{" "}
-                {currentTemperature != null
-                  ? `${Math.round(
-                      currentTemperature
-                    )}°${unit}`
-                  : "--"}{" "}
+                Currently{" "}
+                <span className="text-white/75">
+                  {temperature != null
+                    ? `${Math.round(temperature)}°${unit}`
+                    : "--"}
+                </span>{" "}
                 and feels like{" "}
-                {feelsLike != null
-                  ? `${Math.round(
-                      feelsLike
-                    )}°${unit}`
-                  : "--"}.
+                <span className="text-white/75">
+                  {feelsLike != null
+                    ? `${Math.round(feelsLike)}°${unit}`
+                    : "--"}
+                </span>
+                .
               </p>
-
             </div>
 
-            {/* Temperature */}
+            {/* Range */}
             <div className="shrink-0 lg:text-right">
-
-              <p className="font-mono text-[9px] uppercase tracking-wider text-white/30">
+              <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/30">
                 Today's Range
               </p>
 
@@ -229,9 +217,11 @@ function DailySummary({ weather, unit }) {
                 {todayHigh != null
                   ? `${Math.round(todayHigh)}°`
                   : "--"}
+
                 <span className="mx-2 text-white/20">
                   /
                 </span>
+
                 {todayLow != null
                   ? `${Math.round(todayLow)}°`
                   : "--"}
@@ -240,7 +230,6 @@ function DailySummary({ weather, unit }) {
               <p className="mt-1 font-mono text-[9px] uppercase tracking-wider text-white/25">
                 High / Low · °{unit}
               </p>
-
             </div>
 
           </div>
@@ -249,244 +238,97 @@ function DailySummary({ weather, unit }) {
         {/* Quick Stats */}
         <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
 
-          <div className="rounded-[22px] border border-black/5 bg-white p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-xs text-black/40">
-                Humidity
-              </p>
-
-              <Droplets
-                size={18}
-                strokeWidth={1.6}
-                className="text-black/25"
-              />
-            </div>
-
-            <p className="mt-6 text-2xl font-semibold">
-              {humidity != null
+          <SummaryStat
+            label="Humidity"
+            value={
+              humidity != null
                 ? `${Math.round(humidity)}%`
-                : "--"}
-            </p>
+                : "--"
+            }
+            caption="Current"
+            icon={Droplets}
+          />
 
-            <p className="mt-1 text-[10px] text-black/30">
-              Current
-            </p>
-          </div>
-
-          <div className="rounded-[22px] border border-black/5 bg-white p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-xs text-black/40">
-                Wind
-              </p>
-
-              <Wind
-                size={18}
-                strokeWidth={1.6}
-                className="text-black/25"
-              />
-            </div>
-
-            <p className="mt-6 text-2xl font-semibold">
-              {currentWind != null
+          <SummaryStat
+            label="Wind"
+            value={
+              currentWind != null
                 ? Math.round(currentWind)
-                : "--"}
-              <span className="ml-1 text-xs font-normal text-black/30">
-                km/h
-              </span>
-            </p>
+                : "--"
+            }
+            suffix="km/h"
+            caption="Current"
+            icon={Wind}
+          />
 
-            <p className="mt-1 text-[10px] text-black/30">
-              Current
-            </p>
-          </div>
+          <SummaryStat
+            label="Rain Chance"
+            value={
+              rainProbability != null
+                ? `${Math.round(rainProbability)}%`
+                : "--"
+            }
+            caption="Today"
+            icon={CloudRain}
+          />
 
-          <div className="rounded-[22px] border border-black/5 bg-white p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-xs text-black/40">
-                Rain Chance
-              </p>
-
-              <CloudRain
-                size={18}
-                strokeWidth={1.6}
-                className="text-black/25"
-              />
-            </div>
-
-            <p className="mt-6 text-2xl font-semibold">
-              {rainProbability != null
-                ? `${Math.round(
-                    rainProbability
-                  )}%`
-                : "--"}
-            </p>
-
-            <p className="mt-1 text-[10px] text-black/30">
-              Today
-            </p>
-          </div>
-
-          <div className="rounded-[22px] border border-black/5 bg-white p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-xs text-black/40">
-                UV Index
-              </p>
-
-              <Sun
-                size={18}
-                strokeWidth={1.6}
-                className="text-black/25"
-              />
-            </div>
-
-            <p className="mt-6 text-2xl font-semibold">
-              {uv != null
-                ? uv.toFixed(1)
-                : "--"}
-            </p>
-
-            <p className="mt-1 text-[10px] text-black/30">
-              Max today
-            </p>
-          </div>
+          <SummaryStat
+            label="UV Index"
+            value={
+              uv != null
+                ? Number(uv).toFixed(1)
+                : "--"
+            }
+            caption="Max today"
+            icon={Sun}
+          />
 
         </div>
 
         {/* Recommendations */}
-        <div className="mt-3">
+        <div className="mt-7">
+          <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-black/30">
+            Recommendations
+          </p>
 
-          <div className="mb-4">
-            <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-black/30">
-              Recommendations
-            </p>
+          <h3 className="mt-1 text-base font-semibold text-[#171717]">
+            Plan Your Day
+          </h3>
 
-            <h3 className="mt-1 text-base font-semibold text-[#171717]">
-              Plan Your Day
-            </h3>
-          </div>
+          <div className="mt-4 grid gap-3 md:grid-cols-3">
 
-          <div className="grid gap-3 md:grid-cols-3">
+            <Recommendation
+              icon={Umbrella}
+              title="Rain"
+              message={getRainAdvice(rainProbability)}
+              warning={hasHighRain}
+            />
 
-            {/* Rain */}
-            <div
-              className={`rounded-[22px] border p-5 ${
-                hasHighRain
-                  ? "border-black/10 bg-white"
-                  : "border-black/5 bg-white"
-              }`}
-            >
-              <div className="flex items-start justify-between">
+            <Recommendation
+              icon={Wind}
+              title="Wind"
+              message={getWindAdvice(maxWind)}
+              warning={hasHighWind}
+            />
 
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f3f3ef]">
-                  <Umbrella
-                    size={18}
-                    strokeWidth={1.6}
-                  />
-                </div>
-
-                {hasHighRain ? (
-                  <AlertTriangle
-                    size={17}
-                    strokeWidth={1.6}
-                    className="text-black/35"
-                  />
-                ) : (
-                  <CheckCircle2
-                    size={17}
-                    strokeWidth={1.6}
-                    className="text-black/25"
-                  />
-                )}
-
-              </div>
-
-              <h4 className="mt-5 text-sm font-semibold">
-                Rain
-              </h4>
-
-              <p className="mt-2 text-xs leading-5 text-black/45">
-                {getRainAdvice(
-                  rainProbability
-                )}
-              </p>
-            </div>
-
-            {/* Wind */}
-            <div className="rounded-[22px] border border-black/5 bg-white p-5">
-
-              <div className="flex items-start justify-between">
-
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f3f3ef]">
-                  <Wind
-                    size={18}
-                    strokeWidth={1.6}
-                  />
-                </div>
-
-                {hasHighWind ? (
-                  <AlertTriangle
-                    size={17}
-                    strokeWidth={1.6}
-                    className="text-black/35"
-                  />
-                ) : (
-                  <CheckCircle2
-                    size={17}
-                    strokeWidth={1.6}
-                    className="text-black/25"
-                  />
-                )}
-
-              </div>
-
-              <h4 className="mt-5 text-sm font-semibold">
-                Wind
-              </h4>
-
-              <p className="mt-2 text-xs leading-5 text-black/45">
-                {getWindAdvice(maxWind)}
-              </p>
-            </div>
-
-            {/* Comfort */}
-            <div className="rounded-[22px] border border-black/5 bg-white p-5">
-
-              <div className="flex items-start justify-between">
-
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f3f3ef]">
-                  <Droplets
-                    size={18}
-                    strokeWidth={1.6}
-                  />
-                </div>
-
-                <CheckCircle2
-                  size={17}
-                  strokeWidth={1.6}
-                  className="text-black/25"
-                />
-
-              </div>
-
-              <h4 className="mt-5 text-sm font-semibold">
-                Comfort
-              </h4>
-
-              <p className="mt-2 text-xs leading-5 text-black/45">
-                {hasHighHumidity
+            <Recommendation
+              icon={Droplets}
+              title="Comfort"
+              message={
+                hasHighHumidity
                   ? "Humidity is high, so it may feel warmer than the actual temperature."
-                  : "Humidity levels look relatively comfortable for outdoor activity."}
-              </p>
-            </div>
+                  : "Humidity levels look relatively comfortable for outdoor activity."
+              }
+              warning={hasHighHumidity}
+            />
 
           </div>
         </div>
 
-        {/* Forecast Summary */}
-        <div className="mt-3 rounded-[22px] border border-black/5 bg-white p-5 sm:p-6">
+        {/* Snapshot */}
+        <div className="mt-3 rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.03)] sm:p-6">
 
-          <div className="flex items-center justify-between">
-
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-black/30">
                 Expected Conditions
@@ -497,75 +339,156 @@ function DailySummary({ weather, unit }) {
               </h3>
             </div>
 
-            <p className="font-mono text-[9px] uppercase tracking-wider text-black/25">
-              {rainAmount != null
-                ? `${rainAmount.toFixed(
-                    1
-                  )} mm rain`
-                : "Rain data unavailable"}
-            </p>
-
+            <div className="rounded-full bg-[#f5f5f1] px-3 py-1.5">
+              <span className="font-mono text-[9px] uppercase tracking-wider text-black/40">
+                {rainAmount != null
+                  ? `${Number(rainAmount).toFixed(1)} mm rain`
+                  : "Rain data unavailable"}
+              </span>
+            </div>
           </div>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="mt-6 grid gap-5 sm:grid-cols-3">
 
-            <div>
-              <p className="font-mono text-[8px] uppercase tracking-wider text-black/25">
-                Feels Like Range
-              </p>
+            <SnapshotItem
+              icon={Thermometer}
+              label="Feels Like Range"
+              value={
+                feelsLow != null && feelsHigh != null
+                  ? `${Math.round(feelsLow)}° — ${Math.round(feelsHigh)}°`
+                  : "--"
+              }
+            />
 
-              <p className="mt-2 text-sm font-semibold">
-                {todayFeelsLow != null
-                  ? `${Math.round(
-                      todayFeelsLow
-                    )}°`
-                  : "--"}
+            <SnapshotItem
+              icon={Wind}
+              label="Maximum Wind"
+              value={
+                maxWind != null
+                  ? `${Math.round(maxWind)} km/h`
+                  : "--"
+              }
+            />
 
-                <span className="mx-1 text-black/20">
-                  —
-                </span>
-
-                {todayFeelsHigh != null
-                  ? `${Math.round(
-                      todayFeelsHigh
-                    )}°`
-                  : "--"}
-              </p>
-            </div>
-
-            <div>
-              <p className="font-mono text-[8px] uppercase tracking-wider text-black/25">
-                Maximum Wind
-              </p>
-
-              <p className="mt-2 text-sm font-semibold">
-                {maxWind != null
-                  ? `${Math.round(
-                      maxWind
-                    )} km/h`
-                  : "--"}
-              </p>
-            </div>
-
-            <div>
-              <p className="font-mono text-[8px] uppercase tracking-wider text-black/25">
-                Rain Total
-              </p>
-
-              <p className="mt-2 text-sm font-semibold">
-                {rainAmount != null
-                  ? `${rainAmount.toFixed(
-                      1
-                    )} mm`
-                  : "--"}
-              </p>
-            </div>
+            <SnapshotItem
+              icon={CloudRain}
+              label="Rain Total"
+              value={
+                rainAmount != null
+                  ? `${Number(rainAmount).toFixed(1)} mm`
+                  : "--"
+              }
+            />
 
           </div>
         </div>
 
       </div>
     </section>
+  );
+}
+
+function SummaryStat({
+  label,
+  value,
+  suffix,
+  caption,
+  icon: Icon,
+}) {
+  return (
+    <div className="group rounded-[22px] border border-black/[0.06] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_25px_rgba(0,0,0,0.05)]">
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-black/40">
+          {label}
+        </p>
+
+        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f3f3ef] transition group-hover:bg-[#171717] group-hover:text-white">
+          <Icon size={16} strokeWidth={1.6} />
+        </div>
+      </div>
+
+      <p className="mt-6 text-2xl font-semibold tracking-tight">
+        {value}
+
+        {suffix && (
+          <span className="ml-1 text-xs font-normal text-black/30">
+            {suffix}
+          </span>
+        )}
+      </p>
+
+      <p className="mt-1 text-[10px] text-black/30">
+        {caption}
+      </p>
+    </div>
+  );
+}
+
+function Recommendation({
+  icon: Icon,
+  title,
+  message,
+  warning,
+}) {
+  return (
+    <div className="group rounded-[22px] border border-black/[0.06] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_25px_rgba(0,0,0,0.05)]">
+
+      <div className="flex items-start justify-between">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f3f3ef] transition group-hover:bg-[#171717] group-hover:text-white">
+          <Icon size={18} strokeWidth={1.6} />
+        </div>
+
+        {warning ? (
+          <AlertTriangle
+            size={17}
+            strokeWidth={1.6}
+            className="text-black/35"
+          />
+        ) : (
+          <CheckCircle2
+            size={17}
+            strokeWidth={1.6}
+            className="text-black/25"
+          />
+        )}
+      </div>
+
+      <h4 className="mt-5 text-sm font-semibold">
+        {title}
+      </h4>
+
+      <p className="mt-2 text-xs leading-5 text-black/45">
+        {message}
+      </p>
+    </div>
+  );
+}
+
+function SnapshotItem({
+  icon: Icon,
+  label,
+  value,
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f5f5f1]">
+        <Icon
+          size={16}
+          strokeWidth={1.6}
+          className="text-black/45"
+        />
+      </div>
+
+      <div>
+        <p className="font-mono text-[8px] uppercase tracking-wider text-black/25">
+          {label}
+        </p>
+
+        <p className="mt-1 text-sm font-semibold">
+          {value}
+        </p>
+      </div>
+    </div>
   );
 }
 

@@ -4,9 +4,18 @@ const WEATHER_API_URL =
 const GEOCODING_API_URL =
   "https://geocoding-api.open-meteo.com/v1/search";
 
-/**
- * Search cities / locations
- */
+// --------------------------------------------------
+// CACHE
+// --------------------------------------------------
+
+const weatherCache = new Map();
+
+const WEATHER_CACHE_TIME = 5 * 60 * 1000;
+
+// --------------------------------------------------
+// LOCATION SEARCH
+// --------------------------------------------------
+
 export async function searchLocation(query) {
   const trimmedQuery = query.trim();
 
@@ -26,7 +35,9 @@ export async function searchLocation(query) {
   );
 
   if (!response.ok) {
-    throw new Error("Unable to search location");
+    throw new Error(
+      "Unable to search location"
+    );
   }
 
   const data = await response.json();
@@ -34,14 +45,39 @@ export async function searchLocation(query) {
   return data.results || [];
 }
 
-/**
- * Get weather forecast
- */
+// --------------------------------------------------
+// WEATHER
+// --------------------------------------------------
+
 export async function getWeather(
   latitude,
   longitude,
   temperatureUnit = "celsius"
 ) {
+  const cacheKey = [
+    Number(latitude).toFixed(3),
+    Number(longitude).toFixed(3),
+    temperatureUnit,
+  ].join("-");
+
+  // -----------------------------------------------
+  // CHECK CACHE
+  // -----------------------------------------------
+
+  const cached = weatherCache.get(cacheKey);
+
+  if (
+    cached &&
+    Date.now() - cached.timestamp <
+      WEATHER_CACHE_TIME
+  ) {
+    return cached.data;
+  }
+
+  // -----------------------------------------------
+  // PARAMETERS
+  // -----------------------------------------------
+
   const params = new URLSearchParams({
     latitude: latitude.toString(),
     longitude: longitude.toString(),
@@ -95,13 +131,30 @@ export async function getWeather(
     forecast_days: "7",
   });
 
+  // -----------------------------------------------
+  // REQUEST
+  // -----------------------------------------------
+
   const response = await fetch(
     `${WEATHER_API_URL}?${params.toString()}`
   );
 
   if (!response.ok) {
-    throw new Error("Unable to fetch weather data");
+    throw new Error(
+      "Unable to fetch weather data"
+    );
   }
 
-  return await response.json();
+  const data = await response.json();
+
+  // -----------------------------------------------
+  // SAVE CACHE
+  // -----------------------------------------------
+
+  weatherCache.set(cacheKey, {
+    data,
+    timestamp: Date.now(),
+  });
+
+  return data;
 }
