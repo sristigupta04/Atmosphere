@@ -1,0 +1,25 @@
+.infobox {
+  text-align: center;
+  margin-top: 30px;
+}
+
+.cardcontainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.MuiCard-root {
+  width: 380px;
+  border-radius: 20px !important;
+
+  background: white !important;
+
+  box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.15) !important;
+
+  transition: transform 0.3s ease;
+}
+
+.MuiCard-root:hover {
+  transform: scale(1.03);
+}

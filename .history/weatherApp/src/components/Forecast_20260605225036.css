@@ -1,0 +1,23 @@
+.forecast-container{
+  margin-top:40px;
+  text-align:center;
+}
+
+.forecast-cards{
+  display:flex;
+  justify-content:center;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+.forecast-card{
+  width:150px;
+
+  background:white;
+
+  padding:15px;
+
+  border-radius:15px;
+
+  box-shadow:0 4px 15px rgba(0,0,0,.15);
+}

@@ -1,0 +1,22 @@
+.searchbox {
+  width: 90%;
+  max-width: 500px;
+  margin: 30px auto;
+  padding: 25px;
+
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+
+  box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.15);
+
+  text-align: center;
+}
+
+.searchbox h2 {
+  margin-bottom: 20px;
+  color: #1976d2;
+}
+
+.searchbox button {
+  margin: 10px;
+}

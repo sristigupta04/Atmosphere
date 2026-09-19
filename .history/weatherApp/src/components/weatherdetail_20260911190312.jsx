@@ -1,0 +1,15 @@
+import {
+  Thermometer,
+  ThermometerSun,
+  Cloud,
+  CloudRain,
+  Wind,
+  Droplets,
+  Sun,
+  WindArrowDown,
+  Eye,
+  Gauge,
+  Sunrise,
+  Sunset,
+  Moon,
+} from "lucide-react";

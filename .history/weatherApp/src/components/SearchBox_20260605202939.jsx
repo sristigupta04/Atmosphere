@@ -1,0 +1,64 @@
+import TextField from '@mui/material/TextField';
+import Button from '@mui/material/Button';
+import './SearchBox.css';
+import { useState } from 'react';
+import { touchRippleClasses } from '@mui/material/ButtonBase';
+
+export default function Searchbox({updateinfo}) {
+  const [city, setCity] = useState("");
+  const url = "https://api.openweathermap.org/data/2.5/weather";
+  const api_key = import.meta.env.VITE_WEATHER_API_KEY;
+
+  const getWeather = async () => {
+    let response = await fetch(`${url}?q=${city}&appid=${api_key}&units=metric`);
+  
+    let jsonresponse = await response.json();
+    console.log(jsonresponse);
+    if(jsonresponse.cod != 200)
+      throw new error("city not found")
+    const [error, seterror] = useState("");
+let result = {
+  city:city,
+  temp:jsonresponse.main.temp.min,
+   tempMin:jsonresponse.main.temp_min,
+    tempMax:jsonresponse.main.temp_max,
+     humidity:jsonresponse.main.humidity,
+      feelsLike:jsonresponse.main.feels_Like,
+      weather:jsonresponse.weather[0].description,
+};
+console.log(result);
+return result;
+  };
+  const val = (event) =>{
+    if setCity(event.target.value) !=
+  }
+  const handleChange = (event) => {
+    setCity(event.target.value);
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    console.log("City searched:", city);
+    setCity("");
+    let newinfo = await getWeather();
+updateinfo(newinfo);
+ };
+
+  return (
+    <div className="searchbox">
+      <h2>Search for the weather</h2>
+      <form onSubmit={handleSubmit}>
+        <TextField
+          label="Enter city"
+          variant="outlined"
+          id="city"
+          value={city}
+          onChange={handleChange}
+          required
+        />
+        <br /><br />
+        <Button variant="contained" type="submit">Search</Button>
+      </form>
+    </div>
+  );
+}

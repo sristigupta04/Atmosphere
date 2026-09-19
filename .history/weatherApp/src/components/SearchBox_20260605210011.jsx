@@ -1,0 +1,118 @@
+import TextField from '@mui/material/TextField';
+import Button from '@mui/material/Button';
+import CircularProgress from "@mui/material/CircularProgress";
+import './SearchBox.css';
+import { useState } from 'react';
+import { touchRippleClasses } from '@mui/material/ButtonBase';
+import { redirect } from 'react-router-dom';
+
+export default function Searchbox({updateinfo}) {
+  const [city, setCity] = useState("");
+  const [error, seterror] = useState("");
+  const [darkMode, setDarkMode] = useState(false);
+    const [load,setload] = useState("");
+  const url = "https://api.openweathermap.org/data/2.5/weather";
+  const api_key = import.meta.env.VITE_WEATHER_API_KEY;
+
+  const getWeather = async () => {
+    try{
+    let response = await fetch(`${url}?q=${city}&appid=${api_key}&units=metric`);
+  
+    let jsonresponse = await response.json();
+    console.log(jsonresponse);
+    if(jsonresponse.cod != 200)
+      throw new Error("city not found")
+    
+let result = {
+  city:city,
+  temp:jsonresponse.main.temp,
+   tempMin:jsonresponse.main.temp_min,
+    tempMax:jsonresponse.main.temp_max,
+     humidity:jsonresponse.main.humidity,
+      feelsLike:jsonresponse.main.feels_Like,
+      weather:jsonresponse.weather[0].description,
+      wind:jsonresponse.wind.speed,
+      pressure:jsonresponse.main.pressure,
+      country:jsonresponse.sys.country,
+      icon:jsonresponse.weather[0].icon
+};
+console.log(result);
+
+return result;
+  }catch(error){
+    seterror("city not found");
+  }
+
+  
+  const handleChange = (event) => {
+    setCity(event.target.value);
+
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setload("true");
+    console.log("City searched:", city);
+    setCity("");
+    let newinfo = await getWeather();
+   if(newinfo){
+    updateinfo(newinfo);
+
+   }
+   setload("false");
+ };
+const getcurrentLocation =() =>{
+   navigator.geolocation.getcurrentLocation(async(position)=>{
+    const lat = position.coords.latitude;
+    const long = position.coords.longitude;
+    let response = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${api_key}&units=metric`
+    );
+    let data = await response.json();
+    console.log(response);
+    updateinfo({
+      city: data.name,
+      temp: data.main.temp,
+      humidity: data.main.humidity,
+      tempMin: data.main.temp_min,
+      tempMax: data.main.temp_max,
+      feelsLike: data.main.feels_like,
+      weather: data.weather[0].description,
+    });
+    
+  });
+}
+  return (
+    <div className="searchbox">
+      <h2>Search for the weather</h2>
+      <form onSubmit={handleSubmit}>
+        <TextField
+          label="Enter city"
+          variant="outlined"
+          id="city"
+          value={city}
+          onChange={handleChange}
+          required
+        />
+        <div
+  style={{
+    background: darkMode ? "#222" : "#fff",
+    color: darkMode ? "white" : "black",
+    minHeight: "100vh",
+  }}
+></div>
+        <br /><br />
+        <Button variant="contained" type="submit">Search</Button>
+        <Button onClick={getcurrentLocation} > use MY location</Button>
+        <p>style={
+          {color:"red"}
+        }error {error}</p>
+        {load && <CircularProgress/>}
+            <button onClick={() => setDarkMode(!darkMode)}>
+  Toggle Theme
+</button>
+      </form>
+    </div>
+  );
+  }}
+
+

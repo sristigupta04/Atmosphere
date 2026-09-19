@@ -1,0 +1,35 @@
+.weather-card{
+  width:420px;
+
+  background:white !important;
+
+  border-radius:25px !important;
+
+  box-shadow:
+  0 15px 35px rgba(0,0,0,.15) !important;
+}
+
+.weather-city{
+  color:#1e3a8a;
+  font-size:2rem;
+  font-weight:700;
+}
+
+.weather-detail{
+  color:#334155;
+  font-size:1.05rem;
+}
+.infobox{
+    text-align:center;
+    margin-top:30px;
+}
+
+.cardcontainer{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.weather-card{
+    width:400px;
+}

@@ -1,0 +1,109 @@
+import {
+  Sun,
+  CloudSun,
+  Cloud,
+  CloudRain,
+  CloudLightning,
+  ChevronRight,
+  Droplets,
+  Wind,
+} from "lucide-react";
+
+const dailyData =[
+    {
+        day:"Today",
+        date:"12/12/2023",
+        icon:<Sun size={24} />,
+        condition:"Sunny",
+        high:"25°C",
+        low:"15°C",
+        rain:"0%",
+        wind:"10 km/h",
+    },
+    {
+    day: "Saturday",
+    date: "Sep 12",
+    icon: CloudRain,
+    condition: "Light Rain",
+    high: "29°",
+    low: "23°",
+    rain: "55%",
+    wind: "14 km/h",
+  },
+  {
+    day: "Sunday",
+    date: "Sep 13",
+    icon: Cloud,
+    condition: "Cloudy",
+    high: "30°",
+    low: "24°",
+    rain: "35%",
+    wind: "11 km/h",
+  },
+  {
+    day: "Monday",
+    date: "Sep 14",
+    icon: Sun,
+    condition: "Mostly Sunny",
+    high: "32°",
+    low: "25°",
+    rain: "18%",
+    wind: "10 km/h",
+  },
+   {
+    day: "Tuesday",
+    date: "Sep 15",
+    icon: CloudSun,
+    condition: "Partly Cloudy",
+    high: "33°",
+    low: "25°",
+    rain: "22%",
+    wind: "13 km/h",
+  },
+  {
+    day: "Wednesday",
+    date: "Sep 16",
+    icon: CloudLightning,
+    condition: "Thunderstorms",
+    high: "30°",
+    low: "24°",
+    rain: "68%",
+    wind: "17 km/h",
+  },
+  {
+    day: "Thursday",
+    date: "Sep 17",
+    icon: CloudRain,
+    condition: "Rain",
+    high: "28°",
+    low: "23°",
+    rain: "72%",
+    wind: "15 km/h",
+  },
+]
+
+function DailyForecast() {
+    return(
+        <section className="w-full bg-[#f7f7f3] py-10">
+            <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
+                {/* jeader */}
+                <div className="mb-6 flex items-center justify-between">
+                    <div>
+                        <p className="font-mono text-[10px] uppercase tracking-widest text-[#6b7280]">
+                            Extended Forecast
+                        </p>
+                        <h2 className="text-2xl font-semibold tracking-tight">
+                            Daily Forecast
+                        </h2>
+                        </div>
+                        <p className="mt-1 text-2xl font-semibold tracking-tight text-[#6b7280]">
+                            7-Day Weather Forecast
+                        </p>
+
+                    </div>
+
+            <div className="overflow-hidden rounded-[26px] border border-black/10 bg-white">
+            </div>
+            </div>
+        </section>
+    )

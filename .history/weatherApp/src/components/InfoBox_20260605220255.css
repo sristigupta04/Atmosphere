@@ -1,0 +1,50 @@
+.infobox {
+  text-align: center;
+  margin-top: 40px;
+}
+
+.cardcontainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.weather-card{
+  width:420px;
+
+  border-radius:25px !important;
+
+  background: rgba(255,255,255,0.25) !important;
+
+  backdrop-filter: blur(15px);
+
+  box-shadow:0 10px 30px rgba(0,0,0,.2) !important;
+
+  transition:.3s;
+}
+
+.weather-card:hover{
+  transform:translateY(-10px);
+}
+
+.weather-city{
+  font-size:2rem;
+  font-weight:600;
+  color:#0d47a1;
+}
+
+.weather-card:hover {
+  transform: translateY(-8px);
+}
+
+.weather-city {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #0d47a1;
+}
+
+.weather-detail {
+  font-size: 1.1rem;
+  margin: 10px 0;
+}
