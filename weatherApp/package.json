@@ -1,49 +1,50 @@
 {
-  "name": "mini-react",
+  "name": "atmos-weather",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint .",
+    "test": "vitest run",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@fontsource/roboto": "^5.2.6",
-    "@mui/icons-material": "^7.3.2",
-    "@mui/material": "^7.3.11",
-    "@mui/styled-engine-sc": "^7.3.2",
+    "@react-three/fiber": "^9.8.2",
     "@tailwindcss/vite": "^4.3.3",
+    "@tanstack/react-query": "^5.108.4",
+    "framer-motion": "^15.0.3",
+    "leaflet": "^1.9.4",
     "lucide-react": "^1.45.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "styled-components": "^6.1.19",
-    "tailwindcss": "^4.3.3"
+    "react-leaflet": "^5.0.0",
+    "react-router-dom": "^7.18.7",
+    "recharts": "^3.11.3",
+    "tailwindcss": "^4.3.3",
+    "three": "^0.187.0",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.33.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^5.0.0",
     "eslint": "^9.33.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^16.3.0",
-    "typescript": "^7.0.2",
-    "vite": "^7.1.2"
-  },
-  "description": "project ",
-  "main": "eslint.config.js",
-  "repository": {
-    "type": "git",
-    "url": "materialUi"
-  },
-  "keywords": [
-    "j"
-  ],
-  "author": "",
-  "license": "ISC"
+    "jsdom": "^31.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
 }

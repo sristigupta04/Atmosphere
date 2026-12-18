@@ -1,29 +1,19 @@
-import js from '@eslint/js'
-import globals from 'globals'
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
-import { defineConfig, globalIgnores } from 'eslint/config'
+import js from '@eslint/js';
+import globals from 'globals';
 
-export default defineConfig([
-  globalIgnores(['dist']),
+/**
+ * TypeScript sources are checked by `tsc --noEmit` (see `npm run typecheck`).
+ * The project uses TypeScript 7, which typescript-eslint does not support yet,
+ * so ESLint lints the JavaScript config files only.
+ */
+export default [
+  { ignores: ['dist', 'node_modules', 'server', 'src.zip', 'src/**'] },
   {
-    files: ['**/*.{js,jsx}'],
-    extends: [
-      js.configs.recommended,
-      reactHooks.configs['recommended-latest'],
-      reactRefresh.configs.vite,
-    ],
+    ...js.configs.recommended,
+    files: ['**/*.js'],
     languageOptions: {
-      ecmaVersion: 2020,
-      globals: globals.browser,
-      parserOptions: {
-        ecmaVersion: 'latest',
-        ecmaFeatures: { jsx: true },
-        sourceType: 'module',
-      },
-    },
-    rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      ecmaVersion: 2022,
+      globals: { ...globals.node, ...globals.browser },
     },
   },
-])
+];
