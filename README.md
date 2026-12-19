@@ -2,7 +2,7 @@
 
 A modern, responsive weather application designed to make checking daily weather conditions simple, fast, and visually intuitive.
 
-🔗 **Live Demo:** [Weather App — DailyUse](https://weatherapp-dailyuse.netlify.app/?utm_source=chatgpt.com)
+🔗 **Live Demo:** https://deploy-preview-1--weatherapp-dailyuse.netlify.app/
 
 ---
 
