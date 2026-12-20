@@ -1,148 +1,178 @@
-# 🌦️ Weather App — DailyUse
+# 🌤️ Atmosphere — Modern Weather Experience
 
-A modern, responsive weather application designed to make checking daily weather conditions simple, fast, and visually intuitive.
+A modern, responsive and interactive weather application built to make weather forecasting more intuitive, informative and visually engaging.
 
-🔗 **Live Demo:** [Weather App — DailyUse](https://weatherapp-dailyuse.netlify.app/?utm_source=chatgpt.com)
+Atmosphere brings real-time weather information, location-based forecasts and a clean multi-page experience together in one place.
+
+🔗 **Live Demo:** [Atmosphere Weather App](https://weatherapp-dailyuse.netlify.app/)
 
 ---
 
 ## 📌 About The Project
 
-**Weather App — DailyUse** is a frontend weather application that provides users with an easy way to search for locations and view their weather information.
+**Atmosphere** is a modern weather application designed to provide a detailed understanding of current weather conditions and upcoming forecasts.
 
-The project focuses on:
+Built with React and powered by weather data APIs, the application focuses on delivering a smooth user experience through organized weather information, intuitive navigation and responsive layouts.
 
-* Clean and modern UI
-* Responsive design
-* Easy location search
-* Current weather information
-* Forecast-based weather visualization
-* Weather details presented in an understandable format
-* A smooth daily-use experience
+Rather than presenting everything on one long page, Atmosphere aims to create a structured weather experience where different weather insights can be explored easily.
+
+### Project Highlights
+
+- Modern weather-focused interface
+- Location-based weather information
+- City search with location suggestions
+- Current weather conditions
+- Hourly and daily forecasts
+- Interactive weather visualization
+- Responsive layouts
+- Organized and scalable React architecture
 
 ---
 
 ## ✨ Features
 
-### 🔍 Location Search
+### 🔍 Smart Location Search
+- Search for cities and locations.
+- Search suggestions for easier navigation.
+- Debounced search to avoid unnecessary requests.
+- Location-based weather results.
 
-Search for a city/location and view its weather information.
-
-### 📍 Current Location
-
-Get weather information based on the user's current location.
+### 📍 Current Location Detection
+- Access weather information using device geolocation.
+- Automatically retrieve weather for the detected coordinates.
+- Support for manually searching other locations.
 
 ### 🌡️ Current Weather
-
-Display important current weather information such as:
-
-* Temperature
-* Feels Like
-* Weather Condition
-* Humidity
-* Wind
-* Cloud Cover
-* Precipitation
-* UV Index
-* Air Quality
+View essential weather information, including:
+- Current temperature
+- Feels-like temperature
+- Weather conditions
+- Humidity
+- Wind speed
+- Cloud coverage
+- Precipitation
+- UV information
 
 ### 🕐 Hourly Forecast
-
-View upcoming hourly weather conditions and temperature changes.
+- Explore upcoming hourly weather conditions.
+- Track temperature changes throughout the day.
+- Understand changing weather conditions.
 
 ### 📅 Weather Forecast
+- Explore upcoming forecast information.
+- Understand temperature trends.
+- Plan daily activities using forecast data.
 
-Check upcoming weather conditions to help plan your day.
+### 🗺️ Weather Visualization
+- Weather-related visual information.
+- Map-oriented weather exploration.
 
-### 🗺️ Weather Map
+### 🎨 Personalization
+- Light and dark theme support.
+- Celsius and Fahrenheit temperature preferences.
 
-Visualize weather conditions through a map-based interface.
-
-### 🎨 Theme & Temperature Settings
-
-Users can personalize their experience through:
-
-* Light / Dark theme
-* Celsius / Fahrenheit temperature units
-
-### 📱 Responsive Design
-
-The application is designed to work across:
-
-* Desktop
-* Laptop
-* Tablet
-* Mobile
-
----
-
-## 🏗️ Application Structure
-
-```text
-Weather App
-│
-├── Header
-│   ├── Logo
-│   ├── Search
-│   ├── Navigation
-│   ├── Personalize
-│   └── Settings
-│
-├── Location Toolbar
-│   ├── Search Location
-│   ├── Current Location
-│   ├── Theme
-│   └── Temperature Unit
-│
-├── Location
-│
-├── Main Weather
-│   ├── Current Weather Card
-│   └── Weather Map Card
-│
-├── Hourly Navigation
-│
-├── Hourly Forecast
-│
-└── Weather Details
-    ├── Temperature
-    ├── Feels Like
-    ├── Cloud Cover
-    ├── Precipitation
-    ├── Wind
-    ├── Humidity
-    ├── UV Index
-    └── Air Quality
-```
+### 📱 Responsive Experience
+Designed to provide a consistent experience across:
+- Desktop
+- Laptop
+- Tablet
+- Mobile devices
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Technology  | Purpose                     |
-| ----------- | --------------------------- |
-| React.js    | Frontend development        |
-| JavaScript  | Application logic           |
-| HTML5       | Structure                   |
-| CSS3        | Styling & responsive design |
-| Vite        | Development & build tool    |
-| Weather API | Weather data                |
-| Netlify     | Deployment                  |
+| Technology | Purpose |
+|---|---|
+| React.js | Component-based UI development |
+| JavaScript | Application logic |
+| HTML5 | Application structure |
+| CSS3 | Styling and responsive layouts |
+| Vite | Development server and build tooling |
+| React Router | Multi-page navigation |
+| TanStack Query | Server-state and data-fetching management |
+| Open-Meteo API | Weather forecast data |
+| Open-Meteo Geocoding API | Location search and coordinates |
+| Netlify | Deployment |
+
+---
+
+## 🏗️ Application Architecture
+
+Atmosphere follows a modular frontend architecture that separates reusable components, pages, API services and application logic.
+
+```text
+Atmosphere/
+│
+├── public/
+│
+├── src/
+│   ├── assets/
+│   │
+│   ├── components/
+│   │   ├── Layout/
+│   │   ├── Navigation/
+│   │   ├── Location/
+│   │   ├── Weather/
+│   │   └── Shared/
+│   │
+│   ├── pages/
+│   │
+│   ├── services/
+│   │   ├── weatherApi.js
+│   │   └── geocodingApi.js
+│   │
+│   ├── hooks/
+│   │
+│   ├── utils/
+│   │
+│   ├── App.jsx
+│   └── main.jsx
+│
+├── index.html
+├── package.json
+├── vite.config.js
+└── README.md
+```
+
+*Note: This is a conceptual architecture overview; refer to the repository for the exact current folder structure.*
+
+---
+
+## ⚙️ Weather Data & API Integration
+
+Atmosphere uses Open-Meteo services for weather information and location discovery.
+
+**Weather Forecast API**
+- Retrieves current weather conditions.
+- Provides hourly weather forecasts.
+- Provides daily forecast information.
+
+**Geocoding API**
+- Converts searched location names into geographical coordinates.
+- Helps identify locations for weather requests.
+
+**Data Handling**
+- React Query for managing asynchronous server state.
+- Query caching to reduce unnecessary API requests.
+- Debounced location search for improved efficiency.
 
 ---
 
 ## 🚀 Getting Started
 
+Follow these instructions to run Atmosphere locally.
+
 ### 1. Clone the Repository
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/sristigupta04/Atmosphere.git
 ```
 
 ### 2. Navigate to the Project
 
 ```bash
-cd weather-app
+cd Atmosphere
 ```
 
 ### 3. Install Dependencies
@@ -157,96 +187,73 @@ npm install
 npm run dev
 ```
 
-The application will be available at the local development URL provided by Vite.
+Open the local URL displayed in your terminal to explore the application.
 
----
+### 5. Create Production Build
 
-## 🔑 Environment Variables
-
-If the project uses an external weather API, create a `.env` file in the project root.
-
-```env
-VITE_WEATHER_API_KEY=your_api_key
+```bash
+npm run build
 ```
 
-> Never commit API keys or other sensitive credentials to GitHub.
+### 6. Preview Production Build
 
----
-
-## 📂 Suggested Project Structure
-
-```text
-weather-app/
-│
-├── public/
-│
-├── src/
-│   ├── components/
-│   │   ├── Header/
-│   │   ├── LocationToolbar/
-│   │   ├── CurrentWeather/
-│   │   ├── WeatherMap/
-│   │   ├── HourlyForecast/
-│   │   └── WeatherDetails/
-│   │
-│   ├── pages/
-│   │
-│   ├── services/
-│   │   └── weatherApi.js
-│   │
-│   ├── assets/
-│   │
-│   ├── App.jsx
-│   ├── main.jsx
-│   └── index.css
-│
-├── .env
-├── package.json
-├── vite.config.js
-└── README.md
+```bash
+npm run preview
 ```
 
 ---
 
-## 🎯 Project Goals
+## ⚡ Performance & Development Practices
 
-The main goal of this project is to create a **daily-use weather application** that combines useful weather information with a clean and intuitive interface.
-
-The project also focuses on learning and implementing:
-
-* React component architecture
-* API integration
-* State management
-* Location-based functionality
-* Responsive UI development
-* Reusable components
-* Modern frontend development practices
-* Deployment using Netlify
+- Modular and reusable React components.
+- Organized separation of application responsibilities.
+- Efficient API data management.
+- Query caching for improved data retrieval.
+- Debounced search functionality.
+- Responsive frontend implementation.
+- Vite-powered development and production builds.
 
 ---
 
-## 🔮 Future Improvements
+## 🎯 Project Objectives
 
-Possible future improvements include:
+Atmosphere was developed to explore and implement practical modern frontend development concepts, including:
 
-* ⭐ Favorite locations
-* 🔔 Weather alerts
-* 📊 Weather charts
-* 🌧️ Detailed precipitation radar
-* 🌅 Sunrise & sunset information
-* 📍 Multiple saved locations
-* 🕒 Recent search history
-* 🌍 Better international location support
-* ⚡ Improved loading and error states
-* 📱 Progressive Web App (PWA) support
+- Building scalable React applications.
+- Working with third-party APIs.
+- Managing asynchronous application data.
+- Implementing location-based functionality.
+- Creating multi-page user experiences.
+- Developing responsive interfaces.
+- Improving application performance.
+- Structuring maintainable frontend code.
 
 ---
 
-## 🌐 Live Project
+## 🔮 Future Enhancements
 
-Try the application here:
+Potential improvements for future versions:
 
-[https://weatherapp-dailyuse.netlify.app/](https://weatherapp-dailyuse.netlify.app/?utm_source=chatgpt.com)
+- ⭐ Favorite and saved locations.
+- 🔔 Weather alerts and notifications.
+- 📊 Advanced weather charts.
+- 🌧️ Detailed precipitation visualization.
+- 🌅 Sunrise and sunset information.
+- 🕒 Recent search history.
+- 🌍 Improved international location support.
+- 📱 Progressive Web App capabilities.
+- ⚡ Further performance optimization.
+
+---
+
+## 🌐 Live Application
+
+Experience Atmosphere:
+
+**[Launch Atmosphere](https://weatherapp-dailyuse.netlify.app/)**
+
+**GitHub Repository:**  
+[github.com/sristigupta04/Atmosphere](https://github.com/sristigupta04/Atmosphere)
 
 ---
 
@@ -254,10 +261,12 @@ Try the application here:
 
 **Sristi Gupta**
 
-Frontend Developer | React.js
+Frontend Developer | React.js | MERN Stack Development
+
+GitHub: [@sristigupta04](https://github.com/sristigupta04)
 
 ---
 
 ## 📄 License
 
-This project is created for learning, development, and portfolio purposes.
+This project is developed for learning, experimentation and portfolio purposes.
